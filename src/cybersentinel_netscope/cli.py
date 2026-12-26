@@ -75,7 +75,6 @@ def main() -> int:
         results = scanner.scan(hosts, ports)
     except (TargetError, ScannerError) as exc:
         parser.error(str(exc))
-        return 2
 
     report = ScanReport(target=args.target, hosts=hosts, ports=ports, results=results)
     rendered = render_report(report, args.format)
