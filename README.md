@@ -8,7 +8,9 @@
 - Private, loopback, and link-local targets by default.
 - Explicit opt-in for public IP targets.
 - Bounded TCP connect checks with configurable timeout and worker count.
-- JSON and CSV reports.
+- JSON and CSV reports with per-port result summaries.
+- Static service labels for common TCP ports, without banner grabbing.
+- Optional `--open-only` output filtering.
 - No raw packets, stealth modes, exploitation, UDP scanning, or service brute forcing.
 
 ## Installation
@@ -43,6 +45,7 @@ Save a JSON report:
 
 ```bash
 cs-netscope 192.168.1.10 --format json --output report.json
+cs-netscope 192.168.1.10 --open-only
 ```
 
 Public targets require an explicit opt-in:
@@ -64,6 +67,7 @@ The example address above is reserved for documentation and is not a real scan t
 - Worker concurrency is bounded to 128.
 - Connection timeout is limited to five seconds.
 - Only ordinary TCP connect checks are performed.
+- Service labels come from a static port catalog; NetScope does not fingerprint services or retrieve banners.
 
 Only scan systems and networks you own or are explicitly authorized to assess. Obtain written authorization, define the approved scope, and follow applicable rules of engagement. Public reachability does not imply permission.
 
