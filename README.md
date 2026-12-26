@@ -1,0 +1,76 @@
+# CyberSentinel NetScope
+
+**CyberSentinel NetScope** is a bounded TCP network discovery and scanning toolkit for authorized security assessments.
+
+## Initial scope
+
+- IPv4 and IPv6 address or CIDR target parsing.
+- Private, loopback, and link-local targets by default.
+- Explicit opt-in for public IP targets.
+- Bounded TCP connect checks with configurable timeout and worker count.
+- JSON and CSV reports.
+- No raw packets, stealth modes, exploitation, UDP scanning, or service brute forcing.
+
+## Installation
+
+```bash
+python -m pip install .
+```
+
+For development:
+
+```bash
+python -m pip install -e ".[dev]"
+pytest
+ruff check .
+```
+
+## Usage
+
+Scan a private host using the default TCP port set:
+
+```bash
+cs-netscope 192.168.1.10
+```
+
+Scan a small private subnet with selected ports:
+
+```bash
+cs-netscope 192.168.1.0/28 --ports 22,80,443,8080
+```
+
+Save a JSON report:
+
+```bash
+cs-netscope 192.168.1.10 --format json --output report.json
+```
+
+Public targets require an explicit opt-in:
+
+```bash
+cs-netscope 203.0.113.10 --allow-public
+```
+
+The example address above is reserved for documentation and is not a real scan target.
+
+## Safety controls
+
+- Targets must be explicit IP addresses or CIDR ranges; hostnames are not resolved.
+- Private, loopback, and link-local addresses are permitted by default.
+- Public IP targets require `--allow-public`.
+- The default target limit is 256 hosts.
+- Port lists are limited to 128 unique ports.
+- A scan is limited to 8,192 host/port checks.
+- Worker concurrency is bounded to 128.
+- Connection timeout is limited to five seconds.
+- Only ordinary TCP connect checks are performed.
+
+Only scan systems and networks you own or are explicitly authorized to assess. Obtain written authorization, define the approved scope, and follow applicable rules of engagement. Public reachability does not imply permission.
+
+## Project status
+
+Version 0.1.0 — Alpha. This release provides a conservative TCP connectivity scanner. Service identification, UDP checks, and advanced reporting are outside the initial scope.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
