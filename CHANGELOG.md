@@ -9,4 +9,5 @@ All notable changes to CyberSentinel NetScope are documented here.
 - Private-network defaults and explicit public-target opt-in.
 - Bounded TCP connect scanning with timeout and worker limits.
 - JSON and CSV reports.
+- Per-port summary counts, static TCP service labels, and open-only output filtering.
 - CLI entry point, safety documentation, automated tests, and GitHub Actions CI.
