@@ -1,6 +1,8 @@
 import csv
 import json
 
+import pytest
+
 from cybersentinel_netscope.cli import main
 from cybersentinel_netscope.models import ScanResult
 
@@ -98,8 +100,6 @@ def test_cli_reports_output_write_error(monkeypatch, tmp_path, capsys):
 
 
 def test_cli_rejects_invalid_port_specification(monkeypatch):
-    import pytest
-
     monkeypatch.setattr("sys.argv", ["cs-netscope", "127.0.0.1", "--ports", "70000"])
     with pytest.raises(SystemExit) as exc_info:
         main()
@@ -108,7 +108,6 @@ def test_cli_rejects_invalid_port_specification(monkeypatch):
 
 def test_python_module_entrypoint_invokes_cli(monkeypatch):
     import runpy
-    import pytest
 
     monkeypatch.setattr("cybersentinel_netscope.cli.main", lambda: 7)
     with pytest.raises(SystemExit) as exc_info:
