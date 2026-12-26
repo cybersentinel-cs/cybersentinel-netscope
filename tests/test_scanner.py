@@ -40,6 +40,7 @@ def test_scan_open_port_and_close_socket():
     assert results[0].state == "open"
     assert results[0].host == "192.168.1.10"
     assert results[0].port == 443
+    assert results[0].service_name == "https"
     assert created[0][2].closed
     assert created[0][2].timeout == 1.0
 
