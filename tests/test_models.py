@@ -15,3 +15,12 @@ def test_report_counts_open_ports_and_serializes():
     payload = report.to_dict()
     assert payload["tool"] == "CyberSentinel NetScope"
     assert payload["results"][0]["state"] == "open"
+    assert payload["summary"] == {
+        "hosts": 1,
+        "ports": 2,
+        "checks": 2,
+        "open": 1,
+        "closed": 1,
+        "filtered": 0,
+        "errors": 0,
+    }
