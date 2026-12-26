@@ -37,7 +37,7 @@ def test_cli_writes_csv_report(monkeypatch, tmp_path):
             pass
 
         def scan(self, hosts, ports):
-            return [ScanResult(hosts[0], 443, "open", latency_ms=2.0)]
+            return [ScanResult(hosts[0], 443, "open", service_name="https", latency_ms=2.0)]
 
     monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
     monkeypatch.setattr(
@@ -48,6 +48,7 @@ def test_cli_writes_csv_report(monkeypatch, tmp_path):
     with output.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     assert rows[0]["port"] == "443"
+    assert rows[0]["service_name"] == "https"
     assert rows[0]["state"] == "open"
 
 
@@ -113,3 +114,33 @@ def test_python_module_entrypoint_invokes_cli(monkeypatch):
     with pytest.raises(SystemExit) as exc_info:
         runpy.run_module("cybersentinel_netscope.__main__", run_name="__main__")
     assert exc_info.value.code == 7
+
+
+
+def test_cli_open_only_filters_non_open_results(monkeypatch, tmp_path):
+    output = tmp_path / "open.json"
+
+    class FakeScanner:
+        def __init__(self, timeout, workers):
+            pass
+
+        def scan(self, hosts, ports):
+            return [
+                ScanResult(hosts[0], 80, "open", service_name="http"),
+                ScanResult(hosts[0], 443, "closed", service_name="https"),
+            ]
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "cs-netscope", "127.0.0.1", "--ports", "80,443",
+            "--open-only", "--output", str(output),
+        ],
+    )
+    assert main() == 0
+    payload = json.loads(output.read_text())
+    assert len(payload["results"]) == 1
+    assert payload["results"][0]["port"] == 80
+    assert payload["summary"]["open"] == 1
+    assert payload["summary"]["checks"] == 1
