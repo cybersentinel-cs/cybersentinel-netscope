@@ -73,7 +73,7 @@ Only scan systems and networks you own or are explicitly authorized to assess. O
 
 ## Project status
 
-Version 0.1.0 — Alpha. This release provides a conservative TCP connectivity scanner. Service identification, UDP checks, and advanced reporting are outside the initial scope.
+Version 0.1.0 — Alpha. This release provides conservative TCP connectivity checks, static port labels, and bounded reporting. Service fingerprinting, UDP checks, and advanced discovery are outside the initial scope.
 
 ## License
 
