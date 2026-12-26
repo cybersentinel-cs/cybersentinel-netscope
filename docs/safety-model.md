@@ -13,6 +13,7 @@ NetScope is intentionally designed for bounded, authorized TCP connectivity chec
 - Limit a scan to 8,192 host/port checks.
 - Limit worker concurrency to 128.
 - Limit connection timeout to five seconds.
+- Use a static local port catalog for conventional service labels; no service fingerprinting or banner retrieval occurs.
 
 ## Network behavior
 
