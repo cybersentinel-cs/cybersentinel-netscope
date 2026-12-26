@@ -48,7 +48,10 @@ class TCPScanner:
             code = connection.connect_ex((host, port))
             latency = round((perf_counter() - started) * 1000, 3)
             if code == 0:
-                return ScanResult(host, port, "open", service_name=service_name(port), latency_ms=latency)
+                return ScanResult(
+                    host, port, "open",
+                    service_name=service_name(port), latency_ms=latency
+                )
             if code == errno.ECONNREFUSED:
                 state = "closed"
             elif code in {
