@@ -19,13 +19,17 @@ def build_parser() -> argparse.ArgumentParser:
         description="Bounded TCP discovery for authorized network assessments.",
         epilog="Only scan systems and networks you own or are explicitly authorized to assess.",
     )
-    parser.add_argument("target", help="IPv4/IPv6 address or CIDR range; hostnames are not accepted.")
+    parser.add_argument(
+        "target", help="IPv4/IPv6 address or CIDR range; hostnames are not accepted."
+    )
     parser.add_argument(
         "--ports",
         default="22,80,443,445,3389",
         help="Comma-separated TCP ports and ranges (default: 22,80,443,445,3389).",
     )
-    parser.add_argument("--timeout", type=float, default=1.0, help="Connection timeout, 0.1-5 seconds.")
+    parser.add_argument(
+        "--timeout", type=float, default=1.0, help="Connection timeout, 0.1-5 seconds."
+    )
     parser.add_argument("--workers", type=int, default=32, help="Concurrent checks, 1-128.")
     parser.add_argument("--max-hosts", type=int, default=256, help="Maximum target hosts.")
     parser.add_argument(
