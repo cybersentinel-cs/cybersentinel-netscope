@@ -32,7 +32,11 @@ def parse_targets(
         raise TargetError(f"Target exceeds the maximum of {max_hosts} hosts.")
 
     for address in hosts:
-        if address.is_multicast or address.is_unspecified or address.is_reserved:
+        if (
+            address.is_multicast
+            or address.is_unspecified
+            or (address.is_reserved and not address.is_loopback)
+        ):
             raise TargetError(f"Special-purpose address {address} is not a valid scan target.")
         is_local = address.is_private or address.is_loopback or address.is_link_local
         if not is_local and not allow_public:
