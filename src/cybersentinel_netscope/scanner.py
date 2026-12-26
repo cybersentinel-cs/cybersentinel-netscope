@@ -3,9 +3,9 @@
 import errno
 import math
 import socket
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from time import perf_counter
-from typing import Callable
 
 from cybersentinel_netscope.models import ScanResult
 
@@ -61,7 +61,7 @@ class TCPScanner:
             else:
                 state = "error"
             return ScanResult(host, port, state, latency_ms=latency, error=f"connect_ex={code}")
-        except socket.timeout:
+        except TimeoutError:
             latency = round((perf_counter() - started) * 1000, 3)
             return ScanResult(host, port, "filtered", latency_ms=latency, error="timeout")
         except OSError as exc:
