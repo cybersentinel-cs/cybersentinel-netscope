@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to CyberSentinel NetScope are documented here.
+
+## [0.1.0] - 2026-12-26
+
+### Added
+- IPv4 and IPv6 target parsing with bounded CIDR expansion.
+- Private-network defaults and explicit public-target opt-in.
+- Bounded TCP connect scanning with timeout and worker limits.
+- JSON and CSV reports.
+- CLI entry point, safety documentation, automated tests, and GitHub Actions CI.
