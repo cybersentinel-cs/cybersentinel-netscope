@@ -102,3 +102,44 @@ def test_reject_empty_scan_inputs():
         scanner.scan([], [80])
     with pytest.raises(ScannerError):
         scanner.scan(["127.0.0.1"], [])
+
+
+
+def test_scan_classifies_network_timeout_errno_as_filtered():
+    scanner = TCPScanner(socket_factory=lambda *_args: FakeSocket(errno.ETIMEDOUT))
+    assert scanner.scan(["127.0.0.1"], [80])[0].state == "filtered"
+
+
+def test_scan_classifies_unexpected_connect_code_as_error():
+    scanner = TCPScanner(socket_factory=lambda *_args: FakeSocket(errno.EIO))
+    result = scanner.scan(["127.0.0.1"], [80])[0]
+    assert result.state == "error"
+    assert result.error == f"connect_ex={errno.EIO}"
+
+
+def test_scan_handles_socket_creation_error():
+    def fail_factory(*_args):
+        raise OSError("socket unavailable")
+
+    scanner = TCPScanner(socket_factory=fail_factory)
+    result = scanner.scan(["127.0.0.1"], [80])[0]
+    assert result.state == "filtered"
+    assert result.error == "socket unavailable"
+
+
+def test_scan_classifies_oserror_from_connect():
+    scanner = TCPScanner(
+        socket_factory=lambda *_args: FakeSocket(
+            error=OSError(errno.ECONNREFUSED, "connection refused")
+        )
+    )
+    assert scanner.scan(["127.0.0.1"], [80])[0].state == "closed"
+
+
+def test_socket_close_error_does_not_mask_scan_result():
+    class CloseErrorSocket(FakeSocket):
+        def close(self):
+            raise OSError("close failed")
+
+    scanner = TCPScanner(socket_factory=lambda *_args: CloseErrorSocket())
+    assert scanner.scan(["127.0.0.1"], [80])[0].state == "open"
