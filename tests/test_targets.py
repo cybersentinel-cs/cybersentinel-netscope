@@ -44,6 +44,13 @@ def test_reject_large_network():
 def test_reject_invalid_host_limit():
     with pytest.raises(TargetError):
         parse_targets("192.168.1.1", max_hosts=0)
+    with pytest.raises(TargetError):
+        parse_targets("192.168.1.1", max_hosts=True)
+
+
+def test_reject_ipv4_slash_31_when_host_limit_is_too_small():
+    with pytest.raises(TargetError, match="maximum"):
+        parse_targets("192.168.1.0/31", max_hosts=1)
 
 
 def test_parse_ports_with_ranges_and_deduplication():
@@ -59,3 +66,10 @@ def test_reject_invalid_port_specs(value):
 def test_reject_large_port_range():
     with pytest.raises(TargetError, match="maximum"):
         parse_ports("1-200", max_ports=128)
+
+
+def test_reject_invalid_port_limit_and_combined_port_count():
+    with pytest.raises(TargetError):
+        parse_ports("80", max_ports=0)
+    with pytest.raises(TargetError, match="maximum"):
+        parse_ports("80-81,82", max_ports=2)
