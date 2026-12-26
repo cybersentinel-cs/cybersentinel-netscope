@@ -1,0 +1,59 @@
+import csv
+import json
+
+from cybersentinel_netscope.cli import main
+from cybersentinel_netscope.models import ScanResult
+
+
+def test_cli_writes_json_report(monkeypatch, tmp_path):
+    output = tmp_path / "scan.json"
+
+    class FakeScanner:
+        def __init__(self, timeout, workers):
+            assert timeout == 1.0
+            assert workers == 32
+
+        def scan(self, hosts, ports):
+            assert hosts == ["192.168.1.10"]
+            assert ports == [22, 80]
+            return [ScanResult(hosts[0], 80, "open", latency_ms=1.0)]
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cs-netscope", "192.168.1.10", "--ports", "22,80", "--output", str(output)],
+    )
+    assert main() == 0
+    assert json.loads(output.read_text())["results"][0]["state"] == "open"
+
+
+def test_cli_writes_csv_report(monkeypatch, tmp_path):
+    output = tmp_path / "scan.csv"
+
+    class FakeScanner:
+        def __init__(self, timeout, workers):
+            pass
+
+        def scan(self, hosts, ports):
+            return [ScanResult(hosts[0], 443, "open", latency_ms=2.0)]
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cs-netscope", "127.0.0.1", "--ports", "443", "--format", "csv", "--output", str(output)],
+    )
+    assert main() == 0
+    with output.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows[0]["port"] == "443"
+    assert rows[0]["state"] == "open"
+
+
+def test_cli_rejects_public_target_without_opt_in(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["cs-netscope", "8.8.8.8"])
+    try:
+        main()
+    except SystemExit as exc:
+        assert exc.code == 2
+    else:
+        raise AssertionError("Expected argparse to reject the public target.")
