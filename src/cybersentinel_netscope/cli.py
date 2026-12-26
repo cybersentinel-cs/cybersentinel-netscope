@@ -40,6 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--format", choices=("json", "csv"), default="json", help="Report format."
     )
+    parser.add_argument(
+        "--open-only", action="store_true", help="Include only TCP endpoints classified as open."
+    )
     parser.add_argument("--output", type=Path, help="Write the report to this file.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
@@ -51,13 +54,14 @@ def render_report(report: ScanReport, output_format: str) -> str:
         return json.dumps(report.to_dict(), indent=2) + "\n"
 
     output = io.StringIO(newline="")
-    fields = ("host", "port", "state", "latency_ms", "error")
+    fields = ("host", "port", "service_name", "state", "latency_ms", "error")
     writer = csv.DictWriter(output, fieldnames=fields)
     writer.writeheader()
     for result in report.results:
         writer.writerow({
             "host": result.host,
             "port": result.port,
+            "service_name": result.service_name,
             "state": result.state,
             "latency_ms": result.latency_ms,
             "error": result.error or "",
@@ -73,6 +77,8 @@ def main() -> int:
         ports = parse_ports(args.ports)
         scanner = TCPScanner(timeout=args.timeout, workers=args.workers)
         results = scanner.scan(hosts, ports)
+        if args.open_only:
+            results = [result for result in results if result.state == "open"]
     except (TargetError, ScannerError) as exc:
         parser.error(str(exc))
 
