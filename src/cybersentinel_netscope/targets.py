@@ -26,8 +26,6 @@ def parse_targets(
         )
 
     hosts = list(network.hosts())
-    if not hosts:
-        raise TargetError("Target range does not contain any usable host addresses.")
     if len(hosts) > max_hosts:
         raise TargetError(f"Target exceeds the maximum of {max_hosts} hosts.")
 
