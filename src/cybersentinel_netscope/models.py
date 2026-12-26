@@ -11,6 +11,7 @@ class ScanResult:
     host: str
     port: int
     state: str
+    service_name: str = "unknown"
     latency_ms: float | None = None
     error: str | None = None
 
@@ -34,6 +35,21 @@ class ScanReport:
         """Return the number of open TCP endpoints."""
         return sum(result.state == "open" for result in self.results)
 
+    @property
+    def summary(self) -> dict[str, int]:
+        """Return concise counts for the completed checks."""
+        return {
+            "hosts": len(self.hosts),
+            "ports": len(self.ports),
+            "checks": len(self.results),
+            "open": sum(result.state == "open" for result in self.results),
+            "closed": sum(result.state == "closed" for result in self.results),
+            "filtered": sum(result.state == "filtered" for result in self.results),
+            "errors": sum(result.state == "error" for result in self.results),
+        }
+
     def to_dict(self) -> dict:
-        """Convert the report to JSON-compatible data."""
-        return asdict(self)
+        """Convert the report and its summary to JSON-compatible data."""
+        payload = asdict(self)
+        payload["summary"] = self.summary
+        return payload
