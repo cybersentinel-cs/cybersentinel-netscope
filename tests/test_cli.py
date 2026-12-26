@@ -57,3 +57,60 @@ def test_cli_rejects_public_target_without_opt_in(monkeypatch):
         assert exc.code == 2
     else:
         raise AssertionError("Expected argparse to reject the public target.")
+
+
+
+def test_cli_writes_json_to_stdout(monkeypatch, capsys):
+    class FakeScanner:
+        def __init__(self, timeout, workers):
+            pass
+
+        def scan(self, hosts, ports):
+            return [ScanResult(hosts[0], ports[0], "closed")]
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
+    monkeypatch.setattr("sys.argv", ["cs-netscope", "127.0.0.1", "--ports", "80"])
+    assert main() == 0
+    assert '"state": "closed"' in capsys.readouterr().out
+
+
+def test_cli_reports_output_write_error(monkeypatch, tmp_path, capsys):
+    from pathlib import Path
+
+    class FakeScanner:
+        def __init__(self, timeout, workers):
+            pass
+
+        def scan(self, hosts, ports):
+            return [ScanResult(hosts[0], ports[0], "open")]
+
+    def fail_write(*_args, **_kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
+    monkeypatch.setattr(Path, "write_text", fail_write)
+    monkeypatch.setattr(
+        "sys.argv",
+        ["cs-netscope", "127.0.0.1", "--ports", "80", "--output", str(tmp_path / "report.json")],
+    )
+    assert main() == 1
+    assert "disk full" in capsys.readouterr().err
+
+
+def test_cli_rejects_invalid_port_specification(monkeypatch):
+    import pytest
+
+    monkeypatch.setattr("sys.argv", ["cs-netscope", "127.0.0.1", "--ports", "70000"])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 2
+
+
+def test_python_module_entrypoint_invokes_cli(monkeypatch):
+    import runpy
+    import pytest
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.main", lambda: 7)
+    with pytest.raises(SystemExit) as exc_info:
+        runpy.run_module("cybersentinel_netscope.__main__", run_name="__main__")
+    assert exc_info.value.code == 7
