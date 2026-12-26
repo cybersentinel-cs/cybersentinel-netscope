@@ -39,9 +39,10 @@ class TCPScanner:
 
     def _scan_one(self, host: str, port: int) -> ScanResult:
         family = socket.AF_INET6 if ":" in host else socket.AF_INET
-        connection = self.socket_factory(family, socket.SOCK_STREAM)
+        connection = None
         started = perf_counter()
         try:
+            connection = self.socket_factory(family, socket.SOCK_STREAM)
             connection.settimeout(self.timeout)
             code = connection.connect_ex((host, port))
             latency = round((perf_counter() - started) * 1000, 3)
@@ -68,7 +69,11 @@ class TCPScanner:
             state = "closed" if exc.errno == errno.ECONNREFUSED else "filtered"
             return ScanResult(host, port, state, latency_ms=latency, error=str(exc))
         finally:
-            connection.close()
+            if connection is not None:
+                try:
+                    connection.close()
+                except OSError:
+                    pass
 
     def scan(self, hosts: list[str], ports: list[int]) -> list[ScanResult]:
         """Scan the host/port Cartesian product without exceeding resource limits."""
