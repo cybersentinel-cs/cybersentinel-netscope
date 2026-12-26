@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from time import perf_counter
 
 from cybersentinel_netscope.models import ScanResult
+from cybersentinel_netscope.services import service_name
 
 _MAX_WORKERS = 128
 _MAX_TIMEOUT = 5.0
@@ -47,7 +48,7 @@ class TCPScanner:
             code = connection.connect_ex((host, port))
             latency = round((perf_counter() - started) * 1000, 3)
             if code == 0:
-                return ScanResult(host, port, "open", latency_ms=latency)
+                return ScanResult(host, port, "open", service_name=service_name(port), latency_ms=latency)
             if code == errno.ECONNREFUSED:
                 state = "closed"
             elif code in {
@@ -60,14 +61,23 @@ class TCPScanner:
                 state = "filtered"
             else:
                 state = "error"
-            return ScanResult(host, port, state, latency_ms=latency, error=f"connect_ex={code}")
+            return ScanResult(
+                host, port, state, service_name=service_name(port),
+                latency_ms=latency, error=f"connect_ex={code}"
+            )
         except TimeoutError:
             latency = round((perf_counter() - started) * 1000, 3)
-            return ScanResult(host, port, "filtered", latency_ms=latency, error="timeout")
+            return ScanResult(
+                host, port, "filtered", service_name=service_name(port),
+                latency_ms=latency, error="timeout"
+            )
         except OSError as exc:
             latency = round((perf_counter() - started) * 1000, 3)
             state = "closed" if exc.errno == errno.ECONNREFUSED else "filtered"
-            return ScanResult(host, port, state, latency_ms=latency, error=str(exc))
+            return ScanResult(
+                host, port, state, service_name=service_name(port),
+                latency_ms=latency, error=str(exc)
+            )
         finally:
             if connection is not None:
                 try:
