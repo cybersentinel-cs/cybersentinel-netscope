@@ -50,7 +50,7 @@ def test_scan_classifies_refused_connection_as_closed():
 
 
 def test_scan_classifies_timeout_as_filtered():
-    scanner = TCPScanner(socket_factory=lambda *_args: FakeSocket(error=socket.timeout()))
+    scanner = TCPScanner(socket_factory=lambda *_args: FakeSocket(error=TimeoutError()))
     result = scanner.scan(["127.0.0.1"], [22])[0]
     assert result.state == "filtered"
     assert result.error == "timeout"
