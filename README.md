@@ -4,7 +4,7 @@
 
 ## Initial scope
 
-- IPv4 and IPv6 address or CIDR target parsing.
+- IPv4 and IPv6 address or CIDR target parsing, including correct four-field IPv6 socket addressing.
 - Private, loopback, and link-local targets by default.
 - Explicit opt-in for public IP targets.
 - Bounded TCP connect checks with configurable timeout and worker count.
