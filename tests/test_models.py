@@ -24,3 +24,12 @@ def test_report_counts_open_ports_and_serializes():
         "filtered": 0,
         "errors": 0,
     }
+
+
+def test_report_uses_common_cybersentinel_envelope():
+    report = ScanReport(target="127.0.0.1", hosts=[], ports=[])
+    payload = report.to_dict()
+    assert payload["report_schema_version"] == "1.0"
+    assert payload["report_type"] == "network_scan"
+    assert payload["tool"] == "CyberSentinel NetScope"
+    assert payload["generated_at"]
