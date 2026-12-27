@@ -144,3 +144,17 @@ def test_socket_close_error_does_not_mask_scan_result():
 
     scanner = TCPScanner(socket_factory=lambda *_args: CloseErrorSocket())
     assert scanner.scan(["127.0.0.1"], [80])[0].state == "open"
+
+
+def test_ipv6_connection_uses_four_element_socket_address():
+    created = []
+
+    def factory(family, _kind):
+        item = FakeSocket()
+        created.append((family, item))
+        return item
+
+    TCPScanner(socket_factory=factory).scan(["2001:db8::1"], [443])
+    family, connection = created[0]
+    assert family == socket.AF_INET6
+    assert connection.address == ("2001:db8::1", 443, 0, 0)
