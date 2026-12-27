@@ -45,7 +45,8 @@ class TCPScanner:
         try:
             connection = self.socket_factory(family, socket.SOCK_STREAM)
             connection.settimeout(self.timeout)
-            code = connection.connect_ex((host, port))
+            address = (host, port, 0, 0) if family == socket.AF_INET6 else (host, port)
+            code = connection.connect_ex(address)
             latency = round((perf_counter() - started) * 1000, 3)
             if code == 0:
                 return ScanResult(
