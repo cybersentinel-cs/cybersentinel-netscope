@@ -2,6 +2,11 @@
 
 All notable changes to CyberSentinel NetScope are documented here.
 
+## [Unreleased]
+
+### Fixed
+- Use the required four-element socket address tuple for IPv6 TCP connections.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
