@@ -51,5 +51,7 @@ class ScanReport:
     def to_dict(self) -> dict:
         """Convert the report and its summary to JSON-compatible data."""
         payload = asdict(self)
+        payload["report_schema_version"] = "1.0"
+        payload["report_type"] = "network_scan"
         payload["summary"] = self.summary
         return payload
