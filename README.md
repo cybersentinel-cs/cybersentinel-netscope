@@ -8,7 +8,7 @@
 - Private, loopback, and link-local targets by default.
 - Explicit opt-in for public IP targets.
 - Bounded TCP connect checks with configurable timeout and worker count.
-- JSON and CSV reports with per-port result summaries.
+- JSON and CSV reports with per-port result summaries and the CyberSentinel common report envelope (schema 1.0).
 - Static service labels for common TCP ports, without banner grabbing.
 - Optional `--open-only` output filtering.
 - No raw packets, stealth modes, exploitation, UDP scanning, or service brute forcing.
@@ -55,6 +55,10 @@ cs-netscope 203.0.113.10 --allow-public
 ```
 
 The example address above is reserved for documentation and is not a real scan target.
+
+## Report format
+
+JSON reports include `report_schema_version`, `report_type`, `tool`, `version`, and `generated_at` metadata while retaining NetScope-specific scan fields. See the [CyberSentinel reporting standard](https://github.com/cybersentinel-cs/cybersentinel-reconx/blob/main/docs/REPORTING_STANDARD.md).
 
 ## Safety controls
 
