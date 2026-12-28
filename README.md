@@ -46,6 +46,7 @@ Save a JSON report:
 ```bash
 cs-netscope 192.168.1.10 --format json --output report.json
 cs-netscope 192.168.1.10 --open-only
+cs-netscope 192.168.1.10 --output native-scan.json --integration-output case-scan.json --case-id CASE-2026-001
 ```
 
 Public targets require an explicit opt-in:
@@ -58,7 +59,7 @@ The example address above is reserved for documentation and is not a real scan t
 
 ## Report format
 
-JSON reports include `report_schema_version`, `report_type`, `tool`, `version`, and `generated_at` metadata while retaining NetScope-specific scan fields. See the [CyberSentinel reporting standard](https://github.com/cybersentinel-cs/cybersentinel-reconx/blob/main/docs/REPORTING_STANDARD.md).
+JSON reports include `report_schema_version`, `report_type`, `tool`, `version`, and `generated_at` metadata while retaining NetScope-specific scan fields. Add `--integration-output` to write a second JSON report using CyberSentinel Integration Report v1.0, and optionally `--case-id` to associate it with an analyst-assigned case. The native JSON/CSV report remains unchanged. Only open TCP endpoints become informational findings; closed and filtered results remain in the native data and summary. An open port is not classified as a vulnerability.
 
 ## Safety controls
 
