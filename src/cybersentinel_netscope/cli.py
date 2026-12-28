@@ -111,7 +111,7 @@ def main() -> int:
         integration_payload = to_integration_report(native_payload, case_id=args.case_id)
         try:
             args.integration_output.write_text(
-                json.dumps(integration_payload, indent=2) + "\\n", encoding="utf-8"
+                json.dumps(integration_payload, indent=2) + "\n", encoding="utf-8"
             )
         except OSError as exc:
             print(f"Error writing integration report: {exc}", file=sys.stderr)
