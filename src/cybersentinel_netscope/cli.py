@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from cybersentinel_netscope import __version__
+from cybersentinel_netscope.integration import to_integration_report
 from cybersentinel_netscope.models import ScanReport
 from cybersentinel_netscope.scanner import ScannerError, TCPScanner
 from cybersentinel_netscope.targets import TargetError, parse_ports, parse_targets
@@ -44,6 +45,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--open-only", action="store_true", help="Include only TCP endpoints classified as open."
     )
     parser.add_argument("--output", type=Path, help="Write the report to this file.")
+    parser.add_argument(
+        "--integration-output", type=Path,
+        help="Write an additional normalized CyberSentinel integration JSON report.",
+    )
+    parser.add_argument(
+        "--case-id", help="Optional analyst-assigned case identifier for integration export."
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
@@ -72,6 +80,11 @@ def render_report(report: ScanReport, output_format: str) -> str:
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
+    if args.case_id and not args.integration_output:
+        parser.error("--case-id requires --integration-output.")
+    if args.integration_output and args.output:
+        if args.integration_output.resolve() == args.output.resolve():
+            parser.error("--integration-output must differ from --output.")
     try:
         hosts = parse_targets(args.target, max_hosts=args.max_hosts, allow_public=args.allow_public)
         ports = parse_ports(args.ports)
@@ -83,6 +96,7 @@ def main() -> int:
         parser.error(str(exc))
 
     report = ScanReport(target=args.target, hosts=hosts, ports=ports, results=results)
+    native_payload = report.to_dict()
     rendered = render_report(report, args.format)
     if args.output:
         try:
@@ -92,6 +106,16 @@ def main() -> int:
             return 1
     else:
         sys.stdout.write(rendered)
+
+    if args.integration_output:
+        integration_payload = to_integration_report(native_payload, case_id=args.case_id)
+        try:
+            args.integration_output.write_text(
+                json.dumps(integration_payload, indent=2) + "\\n", encoding="utf-8"
+            )
+        except OSError as exc:
+            print(f"Error writing integration report: {exc}", file=sys.stderr)
+            return 1
     return 0
 
 
