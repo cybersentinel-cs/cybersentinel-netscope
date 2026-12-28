@@ -144,3 +144,68 @@ def test_cli_open_only_filters_non_open_results(monkeypatch, tmp_path):
     assert payload["results"][0]["port"] == 80
     assert payload["summary"]["open"] == 1
     assert payload["summary"]["checks"] == 1
+
+
+
+def test_cli_writes_opt_in_integration_report_and_preserves_native_output(
+    monkeypatch, tmp_path
+):
+    native_output = tmp_path / "native.json"
+    integration_output = tmp_path / "integration.json"
+
+    class FakeScanner:
+        def __init__(self, timeout, workers):
+            assert timeout == 1.0
+            assert workers == 32
+
+        def scan(self, hosts, ports):
+            return [
+                ScanResult(hosts[0], 80, "open", service_name="http", latency_ms=1.2),
+                ScanResult(hosts[0], 443, "closed", service_name="https", latency_ms=0.8),
+            ]
+
+    monkeypatch.setattr("cybersentinel_netscope.cli.TCPScanner", FakeScanner)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "cs-netscope", "127.0.0.1", "--ports", "80,443",
+            "--output", str(native_output), "--integration-output", str(integration_output),
+            "--case-id", "CASE-NET-001",
+        ],
+    )
+    assert main() == 0
+    native = json.loads(native_output.read_text(encoding="utf-8"))
+    normalized = json.loads(integration_output.read_text(encoding="utf-8"))
+    assert native["report_schema_version"] == "1.0"
+    assert "schema_version" not in native
+    assert normalized["schema_version"] == "1.0"
+    assert normalized["report_type"] == "network_scan"
+    assert normalized["case_id"] == "CASE-NET-001"
+    assert normalized["summary"]["checks"] == 2
+    assert normalized["summary"]["open_port_findings"] == 1
+    assert len(normalized["findings"]) == 1
+    assert normalized["findings"][0]["rule_id"] == "netscope.tcp.open_port"
+    assert normalized["findings"][0]["severity"] == "info"
+    assert normalized["findings"][0]["observables"][0]["value"] == "127.0.0.1"
+    assert normalized["observables"] == [{"type": "ip", "value": "127.0.0.1"}]
+
+
+def test_cli_requires_integration_output_for_case_id(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["cs-netscope", "127.0.0.1", "--case-id", "CASE-001"])
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 2
+
+
+def test_cli_rejects_integration_output_overwriting_native_output(monkeypatch, tmp_path):
+    output = tmp_path / "same.json"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "cs-netscope", "127.0.0.1", "--output", str(output),
+            "--integration-output", str(output),
+        ],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        main()
+    assert exc_info.value.code == 2
